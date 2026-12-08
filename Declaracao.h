@@ -4,6 +4,11 @@
 #define MAX_PILHA 100
 #define TAM_NOME 50
 
+//variaveis
+extern int quant_produtos;
+extern int quant_chamados;
+extern int quant_chamados_atendidos;
+
 //enum
 typedef enum {
     URGENTE = 3,
