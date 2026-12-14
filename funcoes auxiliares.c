@@ -3,7 +3,7 @@
 #include <stdlib.h>
 #include "Declaracao_algoritmo_produtos.h"
 
-
+//MOSTRA A PRIORIDADE DO PRODUTO
 void exibir_prioridade_produto(const registro *p, int posicao){
     if (p[posicao].Produto == URGENTE){
         printf("URGENTE\n");
@@ -14,6 +14,7 @@ void exibir_prioridade_produto(const registro *p, int posicao){
     }
 }
 
+//MOSTRA A PRIORIDADE DO CHAMADO
 void exibir_prioridade_chamado(const chamados *p, int posicao){
     if (p[posicao].prioridade == URGENTE){
         printf("URGENTE\n");
@@ -24,6 +25,7 @@ void exibir_prioridade_chamado(const chamados *p, int posicao){
     }
 }
 
+//ORDENA AS STRUCTS
 void bubble_sort(registro equipamentos[], chamados c[], int tam){
     for (int loop = 0; loop < tam - 1; loop++){
         for (int loop2 = 0; loop2 < tam - 1 - loop; loop2++){
@@ -40,6 +42,7 @@ void bubble_sort(registro equipamentos[], chamados c[], int tam){
     }
 }
 
+//AUMENTA E DIMINUI O VETOR POR MEIO DE REALLOC CONFORME A DEMANDA
 void aumentar_ou_diminuir_struct(registro **p, chamados **p2, int tam, int tam2){
     if (tam > 0){
         registro *temp_p = realloc(*p, (size_t)tam * sizeof(registro));
@@ -62,6 +65,7 @@ void aumentar_ou_diminuir_struct(registro **p, chamados **p2, int tam, int tam2)
     }
 }
 
+//SALVA OS DADOS PARA USAR NA PROXIMA VEZ QUE EXECUTAR O PROGRAMA
 void salvar(int tam, int tam2, int tam3, const registro *p, const chamados *p2){
     FILE *arquivo = fopen("Lista de Produto e chamados.dat", "wb");
     if (arquivo == NULL){
@@ -80,6 +84,7 @@ void salvar(int tam, int tam2, int tam3, const registro *p, const chamados *p2){
     fclose(arquivo);
 }
 
+//PUXA OS DADOS DO ARQUIVO .DAT PARA USAR NO SISTEMA
 void carregar(int *tam, int *tam2, int *tam3, registro **p, chamados **p2){
     FILE *arquivo = fopen("Lista de Produto e chamados.dat", "rb");
     if (arquivo == NULL){
@@ -103,18 +108,22 @@ void carregar(int *tam, int *tam2, int *tam3, registro **p, chamados **p2){
     fclose(arquivo);
 }
 
+//SETA O TOPO DA PILHA COMO NULO
 void inicializar_pilha(pilha_chamados *p){
     p->topo = -1;
 }
 
+//VERIFICA SE A PILHA ESTA NULA
 int verificar_pilha_vazia(const pilha_chamados *p){
     return p->topo == -1;
 }
 
+//VERIFICA SE O LIMITE DA PILHA JA FOI ATENDIDO
 int verificar_pilha_cheia(const pilha_chamados *p){
     return p->topo >= MAX_PILHA - 1;
 }
 
+//COLOCA CHAMADOS NA PILHA
 int empilhar(pilha_chamados *p, chamados c){
     if (verificar_pilha_cheia(p)){
         return 0;
@@ -123,6 +132,7 @@ int empilhar(pilha_chamados *p, chamados c){
     return 1;
 }
 
+//EXIBE O ULTIMO CHAMADO POSTO NA PILHA
 int consultar_ultimo(const pilha_chamados *p, chamados *ultimo){
     if (verificar_pilha_vazia(p)){
         return 0;
@@ -131,6 +141,7 @@ int consultar_ultimo(const pilha_chamados *p, chamados *ultimo){
     return 1;
 }
 
+//REMOVE O ULTIMO CHAMADO POSTO NA PILHA
 void remover_ultimo(pilha_chamados *p, chamados *C, int tam, int *quant_atendidos){
     chamados removido = p->itens[p->topo--];
     for (int loop = 0; loop < tam; loop++){
