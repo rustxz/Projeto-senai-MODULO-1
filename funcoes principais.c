@@ -4,6 +4,7 @@
 #include <ctype.h>
 #include "Declaracao_algoritmo_produtos.h"
 
+//EXIBE DADOS DE TODOS OS PRODUTOS REGISTRADOS
 void listar_produtos(int tam, const registro *p){
     printf("Lista de Produto:\n");
     for (int loop = 0; loop < tam; loop++){
@@ -16,6 +17,7 @@ void listar_produtos(int tam, const registro *p){
     }
 }
 
+//PROCURA E EXIBE DADOS DO PRODUTO CASO ENCONTRE
 void pesquisar_produto(const registro *p, int tam){
     char nome_produtos[TAM_NOME];
     int encontrado = 0;
@@ -39,6 +41,7 @@ void pesquisar_produto(const registro *p, int tam){
     }
 }
 
+//EXCLUI PRODUTO E CHAMADO DAS LISTAS 
 int excluir_produto(registro *p, chamados *p2, int tam, int *quant){
     char nome_temp[TAM_NOME];
     printf("Digite o nome do Produto que deseja excluir:\n");
@@ -64,6 +67,7 @@ int excluir_produto(registro *p, chamados *p2, int tam, int *quant){
     return 0;
 }
 
+//EXIBE DADOS DO ULTIMO CHAMADO ATENDIDO
 void consultar_ultimo_atendimento(const pilha_chamados *p){
     chamados ultimo;
     if (consultar_ultimo(p, &ultimo) == 0){
@@ -82,6 +86,7 @@ void consultar_ultimo_atendimento(const pilha_chamados *p){
     printf("Status: ATENDIDO\n");
 }
 
+//EXIBE DADOS DE TODOS OS CHAMADOS CADASTRADOS
 void listar_chamados(const chamados *p, int tam){
     printf("Listando todos os chamados:\n");
     for (int loop = 0; loop < tam; loop++){
@@ -97,6 +102,7 @@ void listar_chamados(const chamados *p, int tam){
     }
 }
 
+//COLETA O NOME DO PRODUTO E ASSOCIA A STRUCT
 void cadastrar_nome(registro *p, chamados *p2, int tam, int tam2, const char *palavra){
     char nome_temp[TAM_NOME];
     int duplicado;
@@ -124,6 +130,7 @@ void cadastrar_nome(registro *p, chamados *p2, int tam, int tam2, const char *pa
     strcpy(p[tam].nome, nome_temp);
 }
 
+//COLETA O CODIGO DO PRODUTO E ASSOCIA A STRUCT
 void cadastrar_codigo(registro *p, int tam, const char palavra[50]){
     printf("Insira o %s do produto:\n", palavra);
     do {
@@ -134,6 +141,7 @@ void cadastrar_codigo(registro *p, int tam, const char palavra[50]){
     } while (p[tam].codigo <= 0);
 }
 
+//COLETA A QUANTIDADE DO PRODUTO E ASSOCIA A STRUCT
 void cadastrar_quantidade(registro *p, int tam, const char palavra[50]){
     printf("Insira a %s de produtos:\n", palavra);
     do {
@@ -144,6 +152,7 @@ void cadastrar_quantidade(registro *p, int tam, const char palavra[50]){
     } while (p[tam].quantidade <= 0);
 }
 
+//COLETA A PRIORIDADE DO PRODUTO E ASSOCIA A STRUCT
 void cadastrar_prioridade(registro *p, chamados *p2, int tam){
     printf("Digite 1 para Normal:\n");
     printf("Digite 2 para Prioritario:\n");
@@ -171,6 +180,7 @@ void cadastrar_prioridade(registro *p, chamados *p2, int tam){
     p2[tam].chamado = NAO_ATENDIDO;
 }
 
+//MODIFICA DADOS DE PRODUTOS CASO ENCONTRE O NOME REFERENTE
 void atualizar_produto(registro *p, chamados *p2, int tam){
     char nome_produtos[TAM_NOME];
     int encontrado = 0;
@@ -234,6 +244,7 @@ void atualizar_produto(registro *p, chamados *p2, int tam){
     }
 }
 
+//SETA CHAMADO NAO ATENDIDO COMO ATENDIDO E ADICIONA NA PILHA
 void atender_chamado(chamados *p, int *quant, int tam, pilha_chamados *Pilha){
     char resp;
 
