@@ -4,10 +4,10 @@
 #include "Declaracao_algoritmo_produtos.h"
 
 //MOSTRA A PRIORIDADE DO PRODUTO
-void exibir_prioridade_produto(const registro *p, int posicao){
-    if (p[posicao].Produto == URGENTE){
+void exibir_prioridade_produto(const registro *lista_produtos, int posicao){
+    if (lista_produtos[posicao].Produto == URGENTE){
         printf("URGENTE\n");
-    } else if (p[posicao].Produto == PRIORITARIO){
+    } else if (lista_produtos[posicao].Produto == PRIORITARIO){
         printf("PRIORITARIO\n");
     } else {
         printf("NORMAL\n");
@@ -15,10 +15,10 @@ void exibir_prioridade_produto(const registro *p, int posicao){
 }
 
 //MOSTRA A PRIORIDADE DO CHAMADO
-void exibir_prioridade_chamado(const chamados *p, int posicao){
-    if (p[posicao].prioridade == URGENTE){
+void exibir_prioridade_chamado(const chamados *lista_chamados, int posicao){
+    if (lista_chamados[posicao].prioridade == URGENTE){
         printf("URGENTE\n");
-    } else if (p[posicao].prioridade == PRIORITARIO){
+    } else if (lista_chamados[posicao].prioridade == PRIORITARIO){
         printf("PRIORITARIO\n");
     } else {
         printf("NORMAL\n");
@@ -26,47 +26,47 @@ void exibir_prioridade_chamado(const chamados *p, int posicao){
 }
 
 //ORDENA AS STRUCTS
-void bubble_sort(registro equipamentos[], chamados c[], int tam){
+void bubble_sort(registro lista_produtos[], chamados lista_chamados[], int tam){
     for (int loop = 0; loop < tam - 1; loop++){
         for (int loop2 = 0; loop2 < tam - 1 - loop; loop2++){
-            if (equipamentos[loop2].Produto < equipamentos[loop2 + 1].Produto){
-                registro aux_produto = equipamentos[loop2];
-                equipamentos[loop2] = equipamentos[loop2 + 1];
-                equipamentos[loop2 + 1] = aux_produto;
+            if (lista_produtos[loop2].Produto < lista_produtos[loop2 + 1].Produto){
+                registro aux_produto = lista_produtos[loop2];
+                lista_produtos[loop2] = lista_produtos[loop2 + 1];
+                lista_produtos[loop2 + 1] = aux_produto;
 
-                chamados aux_chamado = c[loop2];
-                c[loop2] = c[loop2 + 1];
-                c[loop2 + 1] = aux_chamado;
+                chamados aux_chamado = lista_chamados[loop2];
+                lista_chamados[loop2] = lista_chamados[loop2 + 1];
+                lista_chamados[loop2 + 1] = aux_chamado;
             }
         }
     }
 }
 
 //AUMENTA E DIMINUI O VETOR POR MEIO DE REALLOC CONFORME A DEMANDA
-void aumentar_ou_diminuir_struct(registro **p, chamados **p2, int tam, int tam2){
+void aumentar_ou_diminuir_struct(registro **lista_produtos, chamados **lista_chamados, int tam, int tam2){
     if (tam > 0){
-        registro *temp_p = realloc(*p, (size_t)tam * sizeof(registro));
-        if (temp_p != NULL){
-            *p = temp_p;
+        registro *temp_lista_produtos = realloc(*lista_produtos, (size_t)tam * sizeof(registro));
+        if (temp_lista_produtos != NULL){
+            *lista_produtos = temp_lista_produtos;
         }
     } else {
-        free(*p);
-        *p = NULL;
+        free(*lista_produtos);
+        *lista_produtos = NULL;
     }
 
     if (tam2 > 0){
-        chamados *temp_p2 = realloc(*p2, (size_t)tam2 * sizeof(chamados));
-        if (temp_p2 != NULL){
-            *p2 = temp_p2;
+        chamados *temp_lista_chamados = realloc(*lista_chamados, (size_t)tam2 * sizeof(chamados));
+        if (temp_lista_chamados != NULL){
+            *lista_chamados = temp_lista_chamados;
         }
     } else {
-        free(*p2);
-        *p2 = NULL;
+        free(*lista_chamados);
+        *lista_chamados = NULL;
     }
 }
 
 //SALVA OS DADOS PARA USAR NA PROXIMA VEZ QUE EXECUTAR O PROGRAMA
-void salvar(int tam, int tam2, int tam3, const registro *p, const chamados *p2){
+void salvar(int tam, int tam2, int tam3, const registro *lista_produtos, const chamados *lista_chamados){
     FILE *arquivo = fopen("Lista de Produto e chamados.dat", "wb");
     if (arquivo == NULL){
         printf("Erro ao abrir o arquivo para salvar os dados.\n");
@@ -76,16 +76,16 @@ void salvar(int tam, int tam2, int tam3, const registro *p, const chamados *p2){
     fwrite(&tam2, sizeof(int), 1, arquivo);
     fwrite(&tam3, sizeof(int), 1, arquivo);
     if (tam > 0){
-        fwrite(p, sizeof(registro), (size_t)tam, arquivo);
+        fwrite(lista_produtos, sizeof(registro), (size_t)tam, arquivo);
     }
     if (tam2 > 0){
-        fwrite(p2, sizeof(chamados), (size_t)tam2, arquivo);
+        fwrite(lista_chamados, sizeof(chamados), (size_t)tam2, arquivo);
     }
     fclose(arquivo);
 }
 
 //PUXA OS DADOS DO ARQUIVO .DAT PARA USAR NO SISTEMA
-void carregar(int *tam, int *tam2, int *tam3, registro **p, chamados **p2){
+void carregar(int *tam, int *tam2, int *tam3, registro **lista_produtos, chamados **lista_chamados){
     FILE *arquivo = fopen("Lista de Produto e chamados.dat", "rb");
     if (arquivo == NULL){
         *tam = 0;
@@ -97,13 +97,13 @@ void carregar(int *tam, int *tam2, int *tam3, registro **p, chamados **p2){
     fread(tam, sizeof(int), 1, arquivo);
     fread(tam2, sizeof(int), 1, arquivo);
     fread(tam3, sizeof(int), 1, arquivo);
-    aumentar_ou_diminuir_struct(p, p2, *tam, *tam2);
+    aumentar_ou_diminuir_struct(lista_produtos, lista_chamados, *tam, *tam2);
 
     if (*tam > 0){
-        fread(*p, sizeof(registro), (size_t)(*tam), arquivo);
+        fread(*lista_produtos, sizeof(registro), (size_t)(*tam), arquivo);
     }
     if (*tam2 > 0){
-        fread(*p2, sizeof(chamados), (size_t)(*tam2), arquivo);
+        fread(*lista_chamados, sizeof(chamados), (size_t)(*tam2), arquivo);
     }
     fclose(arquivo);
 }
@@ -142,15 +142,15 @@ int consultar_ultimo(const pilha_chamados *p, chamados *ultimo){
 }
 
 //REMOVE O ULTIMO CHAMADO POSTO NA PILHA
-void remover_ultimo(pilha_chamados *p, chamados *C, int tam, int *quant_atendidos){
+void remover_ultimo(pilha_chamados *p, chamados *lista_chamados, int tam, int *quant_atendidos){
     chamados removido = p->itens[p->topo--];
     for (int loop = 0; loop < tam; loop++){
-        if (strcmp(removido.nome_produtos, C[loop].nome_produtos) == 0){
-            printf("Nome do produto: %s\n", C[loop].nome_produtos);
+        if (strcmp(removido.nome_produtos, lista_chamados[loop].nome_produtos) == 0){
+            printf("Nome do produto: %s\n", lista_chamados[loop].nome_produtos);
             printf("Prioridade: ");
-            exibir_prioridade_chamado(C, loop);
+            exibir_prioridade_chamado(lista_chamados, loop);
             printf("Status: ATENDIDO -> NAO ATENDIDO\n");
-            C[loop].chamado = NAO_ATENDIDO;
+            lista_chamados[loop].chamado = NAO_ATENDIDO;
             if (*quant_atendidos > 0){
                 (*quant_atendidos)--;
             }
