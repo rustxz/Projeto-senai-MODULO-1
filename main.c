@@ -38,6 +38,7 @@ int main(){
 
         switch (menu){
             case 1:
+                printf ("\n");
                 aumentar_ou_diminuir_struct(&Produto, &Chamados_registrados,quant_produtos + 1, quant_chamados + 1);  
                 cadastrar_nome(Produto, Chamados_registrados, quant_produtos,quant_chamados, "nome");            
                 cadastrar_quantidade(Produto, quant_produtos, "quantidade");
@@ -53,7 +54,7 @@ int main(){
                 if (quant_produtos > 0){
                     listar_produtos(quant_produtos, Produto);
                 }else{
-                    printf("Sem equipamentos registrados.\n");
+                    printf("\nSem equipamentos registrados.\n");
                 }
 				system ("pause");
 				break;
@@ -62,7 +63,7 @@ int main(){
                 if (quant_produtos > 0){
                     pesquisar_produto(Produto, quant_produtos);
                 }else{
-                    printf("Sem equipamentos registrados.\n");
+                    printf("\nSem equipamentos registrados.\n");
                 }
 				system ("pause");
 				break;
@@ -71,7 +72,7 @@ int main(){
                 if (quant_produtos > 0){
                     atualizar_produto(Produto, Chamados_registrados, quant_produtos);
                 }else{
-                    printf("Sem equipamentos registrados.\n");
+                    printf("\nSem equipamentos registrados.\n");
 				}
 				system ("pause");
 				break;
@@ -84,10 +85,10 @@ int main(){
 						printf("Produto excluido com sucesso!\n");
 						aumentar_ou_diminuir_struct(&Produto, &Chamados_registrados,quant_produtos, quant_chamados);
 					}else{
-						printf ("Equipamento nao encontrado\n");
+						printf ("\nEquipamento nao encontrado\n");
 					}                   
                 }else{
-                    printf("Sem equipamentos registrados.\n");
+                    printf("\nSem equipamentos registrados.\n");
                 }
                 system ("pause");
 				break;
@@ -96,7 +97,7 @@ int main(){
                 if (quant_chamados > 0){
                     atender_chamado(Chamados_registrados, &quant_chamados_atendidos,quant_chamados, &pilha);                     
 				}else{
-                    printf("Sem chamados registrados.\n");
+                    printf("\nSem chamados registrados.\n");
 				}
 				system ("pause");
 				break;
@@ -108,7 +109,7 @@ int main(){
 
             case 8:
                 if (verificar_pilha_vazia(&pilha)){
-                    printf("Sem chamados atendidos.\n");
+                    printf("\nSem chamados atendidos.\n");
                 }else{
                     remover_ultimo(&pilha, Chamados_registrados, quant_chamados,&quant_chamados_atendidos);                    
                 }
@@ -119,34 +120,29 @@ int main(){
                 if (quant_chamados > 0){
                     listar_chamados(Chamados_registrados, quant_chamados);
                 }else{
-                    printf("Sem chamados registrados.\n");
+                    printf("\nSem chamados registrados.\n");
 				}
 				system ("pause");
-				
 				break;
 
             case 10: {
-                FILE *relatorio;
-                printf("Numero de Produtos registrados: %d\n", quant_produtos);
+                printf("\nNumero de Produtos registrados: %d\n", quant_produtos);
                 printf("Numero de chamados registrados: %d\n", quant_chamados);
                 printf("Quantidade de chamados atendidos: %d\n", quant_chamados_atendidos);
-                printf("Quantidade de chamados nao atendidos: %d\n",quant_chamados - quant_chamados_atendidos);
-                relatorio = fopen("Relatorio.txt", "w");
-                if (relatorio == NULL){
+                printf("Quantidade de chamados nao atendidos: %d\n",quant_chamados - quant_chamados_atendidos); 
+                if (salvar_relatorio(quant_chamados_atendidos,quant_produtos,quant_chamados) == 0){
                     printf("Erro ao criar o relatorio.\n");
                     break;
+                }else{
+                    printf ("Relatorio criado com sucesso! \n");
                 }
-                fprintf(relatorio, "Numero de Produtos registrados: %d\n", quant_produtos);
-                fprintf(relatorio, "Numero de chamados registrados: %d\n", quant_chamados);
-                fprintf(relatorio, "Quantidade de chamados atendidos: %d\n", quant_chamados_atendidos);
-                fprintf(relatorio, "Quantidade de chamados nao atendidos: %d\n",quant_chamados - quant_chamados_atendidos);         
-                fclose(relatorio);
-				system ("pause");
+                system ("pause");
                 break;
+                
             }
 
             case 0:
-				printf("Saindo...\n");
+				printf("\nSaindo...\n");
                 salvar(quant_produtos, quant_chamados, quant_chamados_atendidos,Produto, Chamados_registrados);
                 break;
         }
