@@ -4,34 +4,34 @@
 #include <ctype.h>
 #include "Declaracao_algoritmo_produtos.h"
 
-//EXIBE DADOS DE TODOS OS PRODUTOS REGISTRADOS
-void listar_produtos(int tam, const registro *p){
-    printf("Lista de Produto:\n");
+//LISTA TODOS OS PRODUTOS CADASTRADOS E SUAS INFORMACOES
+void listar_produtos(int tam, const registro *lista_produtos){
+    printf("\nLista de Produto:\n");
     for (int loop = 0; loop < tam; loop++){
-        printf("Produto: %s\n", p[loop].nome);
-        printf("Quantidade: %d\n", p[loop].quantidade);
-        printf("Codigo: %d\n", p[loop].codigo);
+        printf("Produto: %s\n", lista_produtos[loop].nome);
+        printf("Quantidade: %d\n", lista_produtos[loop].quantidade);
+        printf("Codigo: %d\n", lista_produtos[loop].codigo);
         printf("Prioridade: ");
-        exibir_prioridade_produto(p, loop);
+        exibir_prioridade_produto(lista_produtos, loop);
         printf("\n");
     }
 }
 
-//PROCURA E EXIBE DADOS DO PRODUTO CASO ENCONTRE
-void pesquisar_produto(const registro *p, int tam){
+//PESQUISA UM PRODUTO PELO NOME E EXIBE SEUS DADOS
+void pesquisar_produto(const registro *lista_produtos, int tam){
     char nome_produtos[TAM_NOME];
     int encontrado = 0;
-
-    printf("Pesquisar produto\nDigite o nome do produto que deseja ver:\n");
-    scanf(" %49[^\n]", nome_produtos);
+    printf("\nPesquisar produto:\n");
+    printf("Digite o nome do produto que deseja ver:\n");
+    scanf(" %49[^\n]",nome_produtos);
 
     for (int loop = 0; loop < tam; loop++){
-        if (strcmp(nome_produtos, p[loop].nome) == 0){
-            printf("Produto: %s\n", p[loop].nome);
-            printf("Quantidade: %d\n", p[loop].quantidade);
-            printf("Codigo: %d\n", p[loop].codigo);
+        if (strcmp(nome_produtos, lista_produtos[loop].nome) == 0){
+            printf("Produto: %s\n", lista_produtos[loop].nome);
+            printf("Quantidade: %d\n", lista_produtos[loop].quantidade);
+            printf("Codigo: %d\n", lista_produtos[loop].codigo);
             printf("Prioridade: ");
-            exibir_prioridade_produto(p, loop);
+            exibir_prioridade_produto(lista_produtos, loop);
             encontrado = 1;
         }
     }
@@ -41,10 +41,10 @@ void pesquisar_produto(const registro *p, int tam){
     }
 }
 
-//EXCLUI PRODUTO E CHAMADO DAS LISTAS 
-int excluir_produto(registro *p, chamados *p2, int tam, int *quant){
+//EXCLUI UM PRODUTO E SEU CHAMADO CORRESPONDENTE PELO NOME
+int excluir_produto(registro *lista_produtos, chamados *lista_chamados, int tam, int *quant){
     char nome_temp[TAM_NOME];
-    printf("Digite o nome do Produto que deseja excluir:\n");
+    printf("\nDigite o nome do Produto que deseja excluir:\n");
     do {
         scanf(" %49[^\n]", nome_temp);
         if (strlen(nome_temp) == 0){
@@ -53,13 +53,13 @@ int excluir_produto(registro *p, chamados *p2, int tam, int *quant){
     } while (strlen(nome_temp) == 0);
 
     for (int loop = 0; loop < tam; loop++){
-        if (strcmp(nome_temp, p[loop].nome) == 0){
-            if (p2[loop].chamado == ATENDIDO && *quant > 0){
+        if (strcmp(nome_temp, lista_produtos[loop].nome) == 0){
+            if (lista_chamados[loop].chamado == ATENDIDO && *quant > 0){
                 (*quant)--;
             }
             for (int loop2 = loop; loop2 < tam - 1; loop2++){
-                p[loop2] = p[loop2 + 1];
-                p2[loop2] = p2[loop2 + 1];
+                lista_produtos[loop2] = lista_produtos[loop2 + 1];
+                lista_chamados[loop2] = lista_chamados[loop2 + 1];
             }
             return 1;
         }
@@ -67,14 +67,14 @@ int excluir_produto(registro *p, chamados *p2, int tam, int *quant){
     return 0;
 }
 
-//EXIBE DADOS DO ULTIMO CHAMADO ATENDIDO
-void consultar_ultimo_atendimento(const pilha_chamados *p){
+//CONSULTA E EXIBE O ULTIMO CHAMADO ATENDIDO NA PILHA
+void consultar_ultimo_atendimento(const pilha_chamados *pilha){
     chamados ultimo;
-    if (consultar_ultimo(p, &ultimo) == 0){
-        printf("Sem chamados atendidos.\n");
+    if (consultar_ultimo(pilha, &ultimo) == 0){
+        printf("\nSem chamados atendidos.\n");
         return;
     }
-    printf("Nome do produto: %s\n", ultimo.nome_produtos);
+    printf("\nNome do produto: %s\n", ultimo.nome_produtos);
     printf("Prioridade: ");
     if (ultimo.prioridade == URGENTE){
         printf("URGENTE\n");
@@ -86,14 +86,14 @@ void consultar_ultimo_atendimento(const pilha_chamados *p){
     printf("Status: ATENDIDO\n");
 }
 
-//EXIBE DADOS DE TODOS OS CHAMADOS CADASTRADOS
-void listar_chamados(const chamados *p, int tam){
-    printf("Listando todos os chamados:\n");
+//LISTA TODOS OS CHAMADOS E SEUS RESPECTIVOS STATUS
+void listar_chamados(const chamados *lista_chamados, int tam){
+    printf("\nListando todos os chamados:\n");
     for (int loop = 0; loop < tam; loop++){
-        printf("Nome do produto: %s\n", p[loop].nome_produtos);
+        printf("Nome do produto: %s\n", lista_chamados[loop].nome_produtos);
         printf("Prioridade: ");
-        exibir_prioridade_chamado(p, loop);
-        if (p[loop].chamado == ATENDIDO){
+        exibir_prioridade_chamado(lista_chamados, loop);
+        if (lista_chamados[loop].chamado == ATENDIDO){
             printf("Status: ATENDIDO\n");
         } else {
             printf("Status: NAO ATENDIDO\n");
@@ -102,12 +102,12 @@ void listar_chamados(const chamados *p, int tam){
     }
 }
 
-//COLETA O NOME DO PRODUTO E ASSOCIA A STRUCT
-void cadastrar_nome(registro *p, chamados *p2, int tam, int tam2, const char *palavra){
+//CADASTRA O NOME DO PRODUTO EVITANDO NOMES DUPLICADOS OU VAZIOS
+void cadastrar_nome(registro *lista_produtos, chamados *lista_chamados, int tam, int tam2, const char *palavra){
     char nome_temp[TAM_NOME];
     int duplicado;
 
-    printf("Insira o %s do produto:\n", palavra);
+    printf("\nInsira o %s do produto:\n", palavra);
     do {
         duplicado = 0;
         do {
@@ -118,7 +118,7 @@ void cadastrar_nome(registro *p, chamados *p2, int tam, int tam2, const char *pa
         } while (strlen(nome_temp) == 0);
 
         for (int loop = 0; loop < tam; loop++){
-            if (strcmp(nome_temp, p[loop].nome) == 0){
+            if (strcmp(nome_temp, lista_produtos[loop].nome) == 0){
                 printf("Nome pertencente a outro produto\n");
                 duplicado = 1;
                 break;
@@ -126,34 +126,34 @@ void cadastrar_nome(registro *p, chamados *p2, int tam, int tam2, const char *pa
         }
     } while (duplicado);
 
-    strcpy(p2[tam2].nome_produtos, nome_temp);
-    strcpy(p[tam].nome, nome_temp);
+    strcpy(lista_chamados[tam2].nome_produtos, nome_temp);
+    strcpy(lista_produtos[tam].nome, nome_temp);
 }
 
-//COLETA O CODIGO DO PRODUTO E ASSOCIA A STRUCT
-void cadastrar_codigo(registro *p, int tam, const char palavra[50]){
+//CADASTRA O CODIGO IDENTIFICADOR DO PRODUTO
+void cadastrar_codigo(registro *lista_produtos, int tam, const char palavra[50]){
     printf("Insira o %s do produto:\n", palavra);
     do {
-        scanf("%d", &p[tam].codigo);
-        if (p[tam].codigo <= 0){
+        scanf("%d", &lista_produtos[tam].codigo);
+        if (lista_produtos[tam].codigo <= 0){
             printf("Necessario preencher o espaco\n");
         }
-    } while (p[tam].codigo <= 0);
+    } while (lista_produtos[tam].codigo <= 0);
 }
 
-//COLETA A QUANTIDADE DO PRODUTO E ASSOCIA A STRUCT
-void cadastrar_quantidade(registro *p, int tam, const char palavra[50]){
+//CADASTRA A QUANTIDADE DISPONIVEL DO PRODUTO
+void cadastrar_quantidade(registro *lista_produtos, int tam, const char palavra[50]){
     printf("Insira a %s de produtos:\n", palavra);
     do {
-        scanf("%d", &p[tam].quantidade);
-        if (p[tam].quantidade <= 0){
+        scanf("%d", &lista_produtos[tam].quantidade);
+        if (lista_produtos[tam].quantidade <= 0){
             printf("Quantidade invalida. Digite um numero inteiro positivo:\n");
         }
-    } while (p[tam].quantidade <= 0);
+    } while (lista_produtos[tam].quantidade <= 0);
 }
 
-//COLETA A PRIORIDADE DO PRODUTO E ASSOCIA A STRUCT
-void cadastrar_prioridade(registro *p, chamados *p2, int tam){
+//DEFINE A PRIORIDADE DO PRODUTO E INICIALIZA O STATUS DO CHAMADO
+void cadastrar_prioridade(registro *lista_produtos, chamados *lista_chamados, int tam){
     printf("Digite 1 para Normal:\n");
     printf("Digite 2 para Prioritario:\n");
     printf("Digite 3 para Urgente:\n");
@@ -167,21 +167,21 @@ void cadastrar_prioridade(registro *p, chamados *p2, int tam){
 
     switch (opcao){
         case 1:
-            p[tam].Produto = NORMAL;
+            lista_produtos[tam].Produto = NORMAL;
             break;
         case 2:
-            p[tam].Produto = PRIORITARIO;
+            lista_produtos[tam].Produto = PRIORITARIO;
             break;
         case 3:
-            p[tam].Produto = URGENTE;
+            lista_produtos[tam].Produto = URGENTE;
             break;
     }
-    p2[tam].prioridade = p[tam].Produto;
-    p2[tam].chamado = NAO_ATENDIDO;
+    lista_chamados[tam].prioridade = lista_produtos[tam].Produto;
+    lista_chamados[tam].chamado = NAO_ATENDIDO;
 }
 
-//MODIFICA DADOS DE PRODUTOS CASO ENCONTRE O NOME REFERENTE
-void atualizar_produto(registro *p, chamados *p2, int tam){
+//ATUALIZA NOME, QUANTIDADE, PRIORIDADE OU CODIGO DE UM PRODUTO EXISTENTE
+void atualizar_produto(registro *lista_produtos, chamados *lista_chamados, int tam){
     char nome_produtos[TAM_NOME];
     int encontrado = 0;
 
@@ -189,11 +189,11 @@ void atualizar_produto(registro *p, chamados *p2, int tam){
     scanf(" %49[^\n]", nome_produtos);
 
     for (int loop = 0; loop < tam; loop++){
-        if (strcmp(nome_produtos, p[loop].nome) == 0){
+        if (strcmp(nome_produtos, lista_produtos[loop].nome) == 0){
             int opcao_troca;
             encontrado = 1;
 
-            printf("Digite 1 para trocar nome:\n");
+            printf("\nDigite 1 para trocar nome:\n");
             printf("Digite 2 para quantidade:\n");
             printf("Digite 3 para trocar prioridade:\n");
             printf("Digite 4 para trocar codigo:\n");
@@ -207,32 +207,32 @@ void atualizar_produto(registro *p, chamados *p2, int tam){
             switch (opcao_troca){
                 case 1: {
                     char aux[TAM_NOME];
-                    strcpy(aux, p[loop].nome);
-                    cadastrar_nome(p, p2, loop, loop, "novo nome");
-                    printf("Troca realizada com sucesso!\n%s -> %s\n", aux, p[loop].nome);
+                    strcpy(aux, lista_produtos[loop].nome);
+                    cadastrar_nome(lista_produtos, lista_chamados, loop, loop, "novo nome");
+                    printf("Troca realizada com sucesso!\n%s -> %s\n", aux, lista_produtos[loop].nome);
                     break;
                 }
                 case 2: {
-                    int aux = p[loop].quantidade;
-                    cadastrar_quantidade(p, loop, "nova quantidade");
-                    printf("Troca realizada com sucesso!\n%d -> %d\n", aux, p[loop].quantidade);
+                    int aux = lista_produtos[loop].quantidade;
+                    cadastrar_quantidade(lista_produtos, loop, "nova quantidade");
+                    printf("Troca realizada com sucesso!\n%d -> %d\n", aux, lista_produtos[loop].quantidade);
                     break;
                 }
                 case 3: {
-                    if (p2[loop].chamado == ATENDIDO){
+                    if (lista_chamados[loop].chamado == ATENDIDO){
                         printf("Chamado ja atendido, impossivel alteracao\n");
                     } else {
-                        status aux = p[loop].Produto;
-                        cadastrar_prioridade(p, p2, loop);
-                        printf("Troca realizada com sucesso!\n%d -> %d\n", aux, p[loop].Produto);
-                        bubble_sort(p, p2, tam);
+                        status aux = lista_produtos[loop].Produto;
+                        cadastrar_prioridade(lista_produtos, lista_chamados, loop);
+                        printf("Troca realizada com sucesso!\n%d -> %d\n", aux, lista_produtos[loop].Produto);
+                        bubble_sort(lista_produtos, lista_chamados, tam);
                     }
                     break;
                 }
                 case 4: {
-                    int aux = p[loop].codigo;
-                    cadastrar_codigo(p, loop, "novo codigo");
-                    printf("Troca realizada com sucesso: %d -> %d\n", aux, p[loop].codigo);
+                    int aux = lista_produtos[loop].codigo;
+                    cadastrar_codigo(lista_produtos, loop, "novo codigo");
+                    printf("Troca realizada com sucesso: %d -> %d\n", aux, lista_produtos[loop].codigo);
                     break;
                 }
             }
@@ -244,26 +244,26 @@ void atualizar_produto(registro *p, chamados *p2, int tam){
     }
 }
 
-//SETA CHAMADO NAO ATENDIDO COMO ATENDIDO E ADICIONA NA PILHA
-void atender_chamado(chamados *p, int *quant, int tam, pilha_chamados *Pilha){
+//ATENDE OS CHAMADOS PENDENTES POR ORDEM DE PRIORIDADE E REGISTRA NA PILHA
+void atender_chamado(chamados *lista_chamados, int *quant, int tam, pilha_chamados *Pilha){
     char resp;
 
     for (int loop = 0; loop < tam; loop++){
-        if (p[loop].chamado == NAO_ATENDIDO){
+        if (lista_chamados[loop].chamado == NAO_ATENDIDO){
             if (verificar_pilha_cheia(Pilha)){
-                printf("Pilha cheia durante o atendimento. Remova algum chamado para continuar.\n");
+                printf("\nPilha cheia durante o atendimento. Remova algum chamado para continuar.\n");
                 break;
             }
-            printf("Atendendo chamado:\n");
-            printf("Nome do produto: %s\n", p[loop].nome_produtos);
+            printf("\nAtendendo chamado:\n");
+            printf("Nome do produto: %s\n", lista_chamados[loop].nome_produtos);
             printf("Prioridade: ");
-            exibir_prioridade_chamado(p, loop);
+            exibir_prioridade_chamado(lista_chamados, loop);
 
-            if (empilhar(Pilha, p[loop]) == 0){
+            if (empilhar(Pilha, lista_chamados[loop]) == 0){
                 printf("Nao foi possivel registrar o atendimento na pilha.\n");
                 break;
             }
-            p[loop].chamado = ATENDIDO;
+            lista_chamados[loop].chamado = ATENDIDO;
             (*quant)++;
             printf("Status: NAO ATENDIDO -> ATENDIDO\n\n");
             printf("Deseja continuar atendendo? [S/N]\n");
@@ -279,4 +279,17 @@ void atender_chamado(chamados *p, int *quant, int tam, pilha_chamados *Pilha){
             }
         }
     }
+}
+int salvar_relatorio(int quant,int tam,int tam2){
+    FILE *relatorio;
+    relatorio = fopen("Relatorio.txt", "w");
+    if (relatorio == NULL){
+        return 0;
+    }
+    fprintf(relatorio, "Numero de Produtos registrados: %d\n", tam);
+    fprintf(relatorio, "Numero de chamados registrados: %d\n", tam2);
+    fprintf(relatorio, "Quantidade de chamados atendidos: %d\n", quant);
+    fprintf(relatorio, "Quantidade de chamados nao atendidos: %d\n",tam2 - quant);         
+    fclose(relatorio);
+    return 1;
 }
